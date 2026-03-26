@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenMath Grade 11 Quiz Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 95%;
+            overflow: hidden;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 10px;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4ecdc4;
+            height: 100%;
+            width: 10%;
+            transition: width 0.5s ease;
+        }
+
+        .score {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .question-container {
+            padding: 40px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question {
+            font-size: 1.4em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            text-align: center;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateY(-2px);
+        }
+
+        .option.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+            animation: pulse 0.6s ease;
+        }
+
+        .option.incorrect {
+            background: #ffcdd2;
+            border-color: #f44336;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 140px;
+        }
+
+        .btn-primary { background: #667eea; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-warning { background: #ffc107; color: #333; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .hint-box {
+            background: linear-gradient(45deg, #ffeaa7, #fab1a0);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            border-left: 5px solid #fdcb6e;
+        }
+
+        .hint-box.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .result-content {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            transform: scale(0.8);
+            animation: modalPop 0.5s ease forwards;
+        }
+
+        @keyframes modalPop {
+            to { transform: scale(1); }
+        }
+
+        .badge {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .options { grid-template-columns: 1fr; }
+            .question-container { padding: 20px; }
+            .header h1 { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🧮 GenMath Grade 11</h1>
+            <p>Philippines K12 • <strong>RANDOMIZED</strong> Quiz Challenge 🎲</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="score">
+                Score: <span id="currentScore">0</span>/10 | 
+                Question: <span id="currentQuestion">1</span>
+            </div>
+        </div>
+
+        <div class="question-container">
+            <div class="question" id="questionText"></div>
+            
+            <div class="options" id="options"></div>
+            
+            <div class="hint-box" id="hintBox">
+                <h3>💡 AI Hint</h3>
+                <div id="hintText"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-warning" id="hintBtn">💡 Get AI Hint</button>
+                <button class="btn btn-secondary" id="skipBtn">⏭️ Skip</button>
+                <button class="btn btn-success" id="nextBtn" style="display:none;">✅ Next Question</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            🎲 <strong>50+ Questions • Fully Randomized •</strong> Grade 11 GenMath Practice 📚
+        </div>
+    </div>
+
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <div class="badge" id="resultBadge">🏆</div>
+            <h2 id="resultTitle">Amazing!</h2>
+            <p id="resultMessage"></p>
+            <p style="font-size: 2em; margin: 20px 0;">Final Score: <span id="finalScore">0</span>/10</p>
+            <button class="btn btn-primary" id="restartBtn" style="font-size: 1.2em; padding: 20px 40px;">🔄 Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // 🚀 50+ GRADE 11 GENMATH QUESTIONS BANK
+        const questionBank = [
+            // FUNCTIONS & DOMAIN (10 questions)
+            {question: "Domain of $f(x) = \\sqrt{3x - 6}$?", options: ["$x \\geq 2$", "$x > 2$", "$x \\leq 2$", "All reals"], answer: 0, hint: "√: 3x-6≥0 → x≥2", topic: "Functions"},
+            {question: "Domain of $f(x) = \\frac{1}{x-3}$?", options: ["$x \\neq 3$", "All reals", "$x > 3$", "$x \\geq 0$"], answer: 0, hint: "Denom≠0 → x≠3", topic: "Functions"},
+            {question: "Domain of $f(x) = \\ln(x+2)$?", options: ["$x > -2$", "$x \\geq -2$", "All reals", "$x > 0$"], answer: 0, hint: "ln: x+2>0 → x>-2", topic: "Functions"},
+            {question: "Domain of $f(x) = \\sqrt{x^2-4}$?", options: ["$|x| \\geq 2$", "$x \\geq 2$", "All reals", "$x > 0$"], answer: 0, hint: "x²-4≥0 → |x|≥2", topic: "Functions"},
+            {question: "Is $y = x^2 + 1$ a function?", options: ["Yes (vertical line test)", "No", "Maybe", "Only for x≥0"], answer: 0, hint: "Each x → 1 y ✓", topic: "Functions"},
+            {question: "Inverse of $f(x) = 3x - 6$?", options: ["$\\frac{x+6}{3}$", "$3x+6$", "$x+2$", "None"], answer: 0, hint: "Swap: x=3y-6 → y=(x+6)/3", topic: "Functions"},
+            {question: "Inverse of $f(x) = 2x + 1$?", options: ["$\\frac{x-1}{2}$", "$2x-1$", "$x+0.5$", "None"], answer: 0, hint: "x=2y+1 → y=(x-1)/2", topic: "Functions"},
+            {question: "$f(x)=x^2$ has inverse?", options: ["No (not 1-1)", "Yes", "Only x≥0", "Complex"], answer: 0, hint: "Fails horizontal line test", topic: "Functions"},
+            {question: "Range of $f(x)=x^2$, x≥0?", options: ["$[0,∞)$", "All reals", "$(0,∞)$", "[-1,1]"], answer: 0, hint: "Parabola right half", topic: "Functions"},
+            {question: "Which passes vertical line test?", options: ["Circle", "Vertical line", "Parabola y=x²", "Horizontal line"], answer: 2, hint: "Only parabolas ✓", topic: "Functions"},
+
+            // LOGIC (6 questions)
+            {question: "$\\sim(p \\land q) \\leftrightarrow (\\sim p \\lor \\sim q)$?", options: ["Tautology", "Contradiction", "Contingency", "Invalid"], answer: 0, hint: "De Morgan's Law ✓", topic: "Logic"},
+            {question: "$(p \\to q) \\leftrightarrow (\\sim p \\lor q)$?", options: ["Always TRUE", "Always FALSE", "Sometimes", "Undefined"], answer: 0, hint: "Implication definition", topic: "Logic"},
+            {question: "$p \\lor \\sim p$ is?", options: ["Tautology", "Contradiction", "Contingency", "Valid"], answer: 0, hint: "Law of excluded middle", topic: "Logic"},
+            {question: "$p \\land \\sim p$ is?", options: ["Contradiction", "Tautology", "Contingency", "Valid"], answer: 0, hint: "Never true", topic: "Logic"},
+            {question: "Truth table rows for 3 variables?", options: ["8", "6", "4", "16"], answer: 0, hint: "2³=8", topic: "Logic"},
+            {question: "$(p \\land q) \\to p$?", options: ["Tautology", "Contradiction", "Contingency", "Invalid"], answer: 0, hint: "Always true", topic: "Logic"},
+
+            // PERMUTATIONS & COMBINATIONS (8 questions)
+            {question: "5 books on shelf?", options: ["120", "25", "5", "3125"], answer: 0, hint: "5!=120", topic: "Permutations"},
+            {question: "C(8,3) committee?", options: ["56", "336", "24", "512"], answer: 0, hint: "8!/(3!5!)=56", topic: "Combinations"},
+            {question: "4 people photo line?", options: ["24", "6", "4", "12"], answer: 0, hint: "4!=24", topic: "Permutations"},
+            {question: "P(6,2) arrangements?", options: ["30", "15", "36", "12"], answer: 0, hint: "6×5=30", topic: "Permutations"},
+            {question: "C(5,2) pairs?", options: ["10", "20", "5", "25"], answer: 0, hint: "10 pairs", topic: "Combinations"},
+            {question: "10 people, 3 podiums?", options: ["720", "120", "7200", "60"], answer: 0, hint: "P(10,3)=720", topic: "Permutations"},
+            {question: "7 books, choose 3?", options: ["35", "343", "21", "210"], answer: 0, hint: "C(7,3)=35", topic: "Combinations"},
+            {question: "Race: 1st,2nd,3rd from 8?", options: ["336", "56", "24", "512"], answer: 0, hint: "P(8,3)=336", topic: "Permutations"},
+
+            // STATISTICS (6 questions)
+            {question: "Mean: 85,92,78,91,89?", options: ["87", "90.5", "85", "435"], answer: 0, hint: "Sum/5=87", topic: "Statistics"},
+            {question: "Median: 3,1,4,1,5?", options: ["3", "4", "1", "2.5"], answer: 0, hint: "Sorted:1,1,3,4,5→3", topic: "Statistics"},
+            {question: "Mode: 2,3,3,4,4,4,5?", options: ["4", "3", "None", "2,3,4"], answer: 0, hint: "4 appears most", topic: "Statistics"},
+            {question: "Range: 12,15,10,18,13?", options: ["8", "65", "13.6", "5"], answer: 0, hint: "18-10=8", topic: "Statistics"},
+            {question: "Mean: 20,25,30,35?", options: ["27.5", "110", "25", "7.5"], answer: 0, hint: "110/4=27.5", topic: "Statistics"},
+            {question: "Variance sample n=4?", options: ["Divide by 3", "Divide by 4", "√result", "n(n-1)"], answer: 0, hint: "Sample: n-1", topic: "Statistics"},
+
+            // BUSINESS MATH (6 questions)
+            {question: "₱500 + 12% markup?", options: ["₱560", "₱500", "₱412", "₱600"], answer: 0, hint: "500×1.12=560", topic: "Business"},
+            {question: "20% discount ₱800?", options: ["₱640", "₱160", "₱960", "₱600"], answer: 0, hint: "800×0.8=640", topic: "Business"},
+            {question: "Cost ₱400, 25% profit?", options: ["₱500", "₱300", "₱100", "₱600"], answer: 0, hint: "400×1.25=500", topic: "Business"},
+            {question: "₱1200, 15% VAT?", options: ["₱1380", "₱1020", "₱180", "₱1440"], answer: 0, hint: "1200×1.15=1380", topic: "Business"},
+            {question: "Markup ₱200 on ₱800 cost?", options: ["25%", "20%", "30%", "16.67%"], answer: 0, hint: "(200/800)×100=25
